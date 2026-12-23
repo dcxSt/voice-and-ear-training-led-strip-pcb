@@ -39,8 +39,8 @@ KNOWN = {
     'C14663': 0, 'C167874': 0, 'C8678': 0, 'C2297': 0, 'C25804': 0, 'C22775': 0, 'C4190': 0,
     'C2071056': -90,
     # Unpolarised two-pad parts: either way round is fine
-    'C12891': 0, 'C25803': 0,
-    # Fitted against JLC's footprints on 2026-12-22 (Q1-Q3, Q4, D3-D5)
+    'C12891': 0, 'C25803': 0, 'C15849': 0, 'C31850': 0,
+    # Fitted against JLC's footprints on 2026-12-22 (Q1-Q3, Q4/Q5, D3-D5)
     'C20917': 180, 'C16072': -90, 'C8598': 0,
 }
 

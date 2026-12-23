@@ -5,25 +5,31 @@ listens through a small microphone, measures your pitch and sets the colour.
 
 ![The board, rendered in KiCad](hardware/docs/render-3d.png)
 
+There's nothing to press. Hold a note and the strip lights up by itself:
+
 | You are | Strip |
 | --- | --- |
-| singing too low | red |
-| singing too high | blue |
+| silent, or just talking | off |
+| holding a note that's too low | red |
+| holding a note that's too high | blue |
 | in tune (within ±25 cents) | green |
-| silent | dim white, or the note's own colour once you've nailed it |
 
-Hold green for 1.5 s to nail a note. When you stop singing, the strip settles on:
+It listens for four notes and always compares you with the closest one:
 
-| Target | Frequency | Settles on |
+| Note | Frequency | Settles on |
 | --- | --- | --- |
 | C | 261.6 Hz | white |
 | E | 329.6 Hz | red |
 | F | 349.2 Hz | green |
 | A | 440.0 Hz | blue |
 
-Any octave counts, so low and high voices both work. Press the button for the
-next note; the strip blinks that note's colour twice. C settles on white whether
-or not you nailed it, so watch for a full 1.5 s of green (or the serial log).
+Hold green for 1.5 s to nail the note. When you stop singing, the strip settles
+on that note's own colour until you sing again. If you didn't nail it, the strip
+goes off.
+
+Any octave counts, so low and high voices both work. Between two notes, the
+closest one wins: a D is a sharp C (blue) or a flat E (red), whichever is nearer.
+E and F are only a semitone apart, so a badly sharp E turns into a flat F.
 
 **Status:** the firmware compiles, and the pitch detection and game logic pass
 their tests on a computer. The [PCB](hardware/README.md) is designed and passes
@@ -40,8 +46,8 @@ flowchart LR
 ```
 
 1. The **microphone** sends sound to the ESP32 as numbers.
-2. The **ESP32** works out the note you're singing 31 times a second, compares
-   it with the target, and picks red, green or blue.
+2. The **ESP32** works out the note you're holding 31 times a second, finds the
+   closest of the four, and picks red, green or blue.
 3. The strip needs 12 V and a lot of current, which would destroy an ESP32 pin.
    So each colour has a **MOSFET**: a switch that a small 3.3 V signal can turn
    on and off. Switching it very fast sets the brightness.
@@ -58,9 +64,9 @@ even when no line is drawn between them.
 
 | Block | What it does |
 | --- | --- |
-| 12 V input | Power comes in at J1. Q4 blocks it if you connect the wires backwards. |
+| 12 V input | Power comes in at J1. Q4 blocks it if the wires are backwards. Q5 turns the whole board on and off. |
 | 12 V to 5 V buck | Makes 5 V to power the ESP32, without wasting much as heat. |
-| Microphone and button | J4 is the plug for the microphone. SW1 picks the next note. |
+| Microphone and power switch | J4 is the plug for the microphone. SW1 tells Q5 to turn on or off. |
 | ESP32 DevKit | The brain. It plugs into two rows of sockets. |
 | Strip drivers | Q1, Q2 and Q3 are the red, green and blue switches. |
 | RGB strips | Screw terminals for one or two strips, both showing the same colour. |
@@ -82,12 +88,13 @@ copper as if looking down through the board, so they're mirror images.
 - **Left:** the ESP32 plugs in here. The empty patch keeps copper away from its
   WiFi antenna.
 - **Top middle:** the 5 V converter.
+- **Bottom middle:** the on/off switch. You can leave it on.
 - **Right and bottom edges:** 12 V in, and the two strip outputs. The copper is
   wide here because this is where the high current flows.
 - **Bottom layer:** almost all ground, the shared return path for everything.
 
-The screw terminals are missing from the renders only because KiCad has no 3D
-model for them.
+The screw terminals and power switch are missing from the renders only because
+KiCad has no 3D models for them.
 
 To see or change the design, open `hardware/voice-trainer.kicad_pro` in
 [KiCad](https://www.kicad.org/) 10 (free). Parts list, ordering steps and
@@ -104,7 +111,6 @@ Prices are rough, for small quantities.
 | 3 | **IRLB8721** N-channel MOSFET, TO-220 | 4 | fits a breadboard; get 5 for spares |
 | 3 | 100 Ω resistor | | gate series |
 | 3 | 10 kΩ resistor | | gate pull-down |
-| 1 | push button | | |
 | 1 | 12 V DC supply, centre-positive | 10 | 2 A runs 1–2 m; 5 A runs a whole 5 m spool |
 | 1 | barrel jack to screw terminal adapter | 1 | |
 | 1 | inline fuse holder and 3 A fuse | 3 | in the 12 V + wire |
@@ -142,8 +148,6 @@ The metal tab is also the drain, so don't let the tabs touch each other.
 | WS | D33 |
 | SD | D32 |
 
-Button: between D13 and GND.
-
 - **The strip's R, G and B wires carry up to 12 V.** They go only to MOSFET
   drains, never to the ESP32.
 - **All grounds must be joined:** the 12 V supply, the MOSFETs and the ESP32.
@@ -159,8 +163,9 @@ Button: between D13 and GND.
    should see a frequency and cents. This proves the microphone works.
 2. Unplug everything and check with a multimeter that 12 V + and GND aren't
    shorted.
-3. Connect the strip and 12 V. It should glow dim white. If the colours are
-   swapped, swap the drain wires (or the pin numbers in `src/config.h`).
+3. Connect the strip and 12 V. It stays off until you hold a note. Slide slowly
+   up from below a C: red, then green, then blue. If the colours are swapped,
+   swap the drain wires (or the pin numbers in `src/config.h`).
 4. If a MOSFET gets too hot to touch, unplug: it isn't turning on fully.
 
 ## Build and flash
@@ -169,7 +174,7 @@ Needs [PlatformIO](https://platformio.org/).
 
 ```sh
 pio run -t upload       # build and flash
-pio device monitor      # live pitch; type c, e, f or a to pick a note
+pio device monitor      # live pitch and closest note
 pio test -e native      # run the tests on your computer, no ESP32 needed
 ```
 
@@ -179,6 +184,8 @@ pio test -e native      # run the tests on your computer, no ESP32 needed
 | --- | --- |
 | Reacts to background noise | raise `MIN_RMS` |
 | Ignores quiet singing | lower `MIN_RMS` |
+| Talking or music sets it off | raise `START_MS` |
+| Slow to light up | lower `START_MS` |
 | Too hard / too easy | `IN_TUNE_CENTS`, `OUT_TUNE_CENTS`, `NAILED_MS` |
 | Must sing the exact octave (C4, E4, F4, A4) | `ANY_OCTAVE = false` |
 | Supply too small, or too bright | lower `LED_MAX` |
@@ -187,5 +194,5 @@ pio test -e native      # run the tests on your computer, no ESP32 needed
 ## The code
 
 - `src/pitch.cpp`: the YIN algorithm on 64 ms of sound, 31 times a second.
-- `src/trainer.cpp`: compares the pitch with the target and picks the colour.
-- `src/main.cpp`: microphone, PWM, button and serial.
+- `src/trainer.cpp`: spots a held note, finds the closest target and picks the colour.
+- `src/main.cpp`: microphone, PWM and serial log.

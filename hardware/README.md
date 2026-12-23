@@ -8,7 +8,7 @@ the firmware is the same as on the breadboard.
 
 **Not built or tested yet.** KiCad's electrical and layout checks pass with 0
 errors and 0 warnings, but nobody has made one. Get the breadboard version
-working before you order. (The screw terminals are missing from
+working before you order. (The screw terminals and power switch are missing from
 the render only because this KiCad install has no 3D models for them.)
 
 ![Schematic](docs/schematic.png)
@@ -16,9 +16,12 @@ the render only because this KiCad install has no 3D models for them.)
 - 84 x 58.5 mm, 2 layers, the same outline and mounting holes as the
   [ventilation](https://github.com/dcxSt/ventilation/tree/main/hardware) board.
   Its 5 V converter layout is reused here.
-- 12 V screw terminal → reverse-polarity MOSFET Q4 → both strips and the 5 V
-  converter U1 → D1 → DevKit `VIN`. D1 lets USB and 12 V be connected together
+- 12 V screw terminal → reverse-polarity MOSFET Q4 → on/off MOSFET Q5 → both
+  strips and the 5 V converter U1 → D1 → DevKit `VIN`. D1 lets USB and 12 V be connected together
   while you flash.
+- SW1 turns everything off, or can stay on for good. It only controls Q5, so it
+  carries under 2 mA. Q5 turns on gently: the plug-in surge is about 3.5 A in
+  simulation. With USB connected, the ESP32 stays on but the strips don't.
 - Q1, Q2 and Q3 switch red, green and blue. R4–R6 keep the strips off while the
   ESP32 boots.
 - All the high current is in wide top-layer copper along the right and bottom
@@ -44,7 +47,7 @@ the render only because this KiCad install has no 3D models for them.)
 | Total at 12 V, all colours on (0.6 A/m) | 3 A | 6 A |
 | Current per MOSFET | 1 A | 2 A |
 | Heat per MOSFET (AO3400A, including switching) | under 0.1 W | about 0.25 W |
-| Ripple in C1 (rated 1.7 A), idle white | 0.5 A | 1.0 A |
+| Ripple in C1 (rated 1.7 A), settled on white | 0.5 A | 1.0 A |
 | Ripple in C1, brief peak while fading | 0.9 A | 1.75 A |
 | Supply | 12 V 5 A | 12 V 8 A |
 | Fuse, inline in the 12 V + wire | 4 A | 7.5 A |
@@ -74,7 +77,7 @@ inline one.
 2. Turn on **PCB Assembly**, top side, and upload `fab/jlc-bom.csv` and
    `fab/jlc-cpl.csv`. Every part in them should show as matched.
 3. In the placement preview, check these before paying:
-   - U1, Q4: the dot is by the small silkscreen triangle.
+   - U1, Q4, Q5: the dot is by the small silkscreen triangle.
    - Q1–Q3: the single leg points right, towards the terminals.
    - D1: the band faces the DevKit. D3: the band faces up, towards the 12V
      terminal. D4, D5: the band faces left.
@@ -84,17 +87,18 @@ inline one.
 
 ## Parts
 
-JLC prices checked 2026-12-22, each, at the smallest quantity. About $2.30 per
+JLC prices checked 2026-12-22, each, at the smallest quantity. About $2.70 per
 board, before headers, DevKit, microphone and assembly.
 
 | Ref | Part | LCSC | USD | JLC fee? |
 | --- | --- | --- | --- | --- |
 | Q1, Q2, Q3 | AO3400A N-MOSFET, SOT-23 | C20917 | 0.078 | – |
-| Q4 | AO4407A P-MOSFET, SOIC-8 | C16072 | 0.338 | yes |
+| Q4, Q5 | AO4407A P-MOSFET, SOIC-8 | C16072 | 0.338 | yes |
 | U1 | AP63205WU-7, 5 V 2 A buck, TSOT-23-6 | C2071056 | 0.461 | yes |
 | L1 | 4.7 µH, FNR4030S4R7MT | C167874 | 0.051 | yes |
 | C2, C5, C6, C9 | 22 µF 25 V, 1206 | C12891 | 0.080 | – |
-| C3, C4, C7 | 100 nF 50 V, 0603 | C14663 | 0.004 | – |
+| C3, C4, C7, C11 | 100 nF 50 V, 0603 | C14663 | 0.004 | – |
+| C10 | 1 µF 50 V, 0603 | C15849 | 0.009 | – |
 | D1 | SS34 Schottky, SMA | C8678 | 0.034 | – |
 | D2 | green LED, 0805 | C2297 | 0.016 | – |
 | D3, D4, D5 | B5819W Schottky, SOD-123 | C8598 | 0.024 | – |
@@ -102,8 +106,9 @@ board, before headers, DevKit, microphone and assembly.
 | R4, R5, R6, R7 | 10 kΩ, 0603 | C25804 | 0.002 | – |
 | R8 | 2.2 kΩ, 0603 | C4190 | 0.002 | – |
 | R9 | 100 kΩ, 0603 | C25803 | 0.002 | – |
+| R10 | 22 kΩ, 0603 | C31850 | 0.002 | – |
 | C1 | 470 µF 25 V low-ESR, Rubycon 25ZLJ470M10X12.5 | C108865 | 0.145 | hand-solder |
-| SW1 | 6x6 mm through-hole button, 13 mm tall | – | ~0.05 | hand-solder |
+| SW1 | SS-12D00-G3 slide switch | C22355741 | 0.047 | hand-solder |
 | J1 / J2 / J3 | 5 mm 2-way screw terminals: 1 / 2 / 2 | C474881 | 0.101 | hand-solder |
 | J4 | 1x6 2.54 mm header | – | – | hand-solder |
 | U2 | 2x 1x15 female header, 2.54 mm | – | – | hand-solder |
@@ -113,10 +118,10 @@ board, before headers, DevKit, microphone and assembly.
 
 **Why these parts:** JLC charges about $3 per order for each different
 "extended" part, which is more than all the parts on a board. So everything here
-is a fee-free basic part or one you solder yourself, except Q4, U1 and L1:
+is a fee-free basic part or one you solder yourself, except Q4/Q5, U1 and L1:
 
-- **Q4:** the only fee-free P-MOSFET that fits (AO3401A) would need three in
-  parallel and extra resistors, and its gate limit is right at 12 V.
+- **Q4, Q5:** the only fee-free P-MOSFET that fits (AO3401A) would need three in
+  parallel for each, and its gate limit is right at 12 V.
 - **U1 and L1:** the fee-free converter (XL1509-5.0) needs a much bigger inductor
   and a second large capacitor, both hand-soldered.
 
@@ -124,16 +129,14 @@ is a fee-free basic part or one you solder yourself, except Q4, U1 and L1:
 
 1. **No DevKit, no power.** Check with a multimeter that 12 V to GND and 5 V to
    GND aren't shorted.
-2. **12 V only.** The green LED lights and `VIN` on the DevKit socket reads about
-   5 V. Unplug at once if anything gets hot.
+2. **12 V only, SW1 on.** The green LED lights, and goes out with SW1 off. With it on, `VIN` on the DevKit socket reads about 5 V. Unplug at once if anything gets hot.
 3. **Unplug, add the DevKit** with its USB end at the edge marked *USB end*.
    Power up: `3V3` reads 3.3 V.
 4. **Unplug, add the microphone and 1 m of strip.** Test, then try a full strip.
 
 **Always wire strips with the power off,** and check with a multimeter that `12V`
 isn't shorted to `G`, `R` or `B` first. That short can destroy a MOSFET faster
-than the fuse blows. When you plug in, connect the board first and the wall end
-of the supply last; it makes a smaller current surge.
+than the fuse blows.
 
 ## Editing it
 

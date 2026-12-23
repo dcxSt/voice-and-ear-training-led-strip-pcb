@@ -3,6 +3,8 @@
 #include <stdlib.h>
 #include <unity.h>
 
+#include <initializer_list>
+
 #include "../../src/pitch.h"
 #include "../../src/trainer.h"
 
@@ -73,50 +75,108 @@ void test_cents_and_octaves() {
   TEST_ASSERT_FLOAT_WITHIN(0.5f, 100, centsFrom(NOTES[1], 349.23f));  // F is a sharp E
 }
 
-void test_colours_while_singing() {
+void test_silent_and_talking_stay_off() {
+  Trainer tr;
+  assertColour(OFF, tr.colour());
+  feed(tr, 0, 1000);
+  assertColour(OFF, tr.colour());
+  // Speech: the pitch keeps gliding by several semitones a second.
+  for (int i = 0; i < 100; i++) {
+    tr.update(150 * powf(2, 0.4f * sinf(i * 0.3f)), t += 32);
+    assertColour(OFF, tr.colour());
+  }
+}
+
+void test_a_held_note_switches_on() {
+  Trainer tr;
+  feed(tr, noteHz(0), 200);
+  assertColour(OFF, tr.colour());
+  feed(tr, noteHz(0), 200);
+  assertColour(GREEN, tr.colour());
+}
+
+void test_finds_the_note_by_itself() {
   for (int i = 0; i < NOTE_COUNT; i++) {
     for (int octave = -1; octave <= 1; octave++) {
-      Trainer tr;
-      tr.select(i);
-      assertColour(WHITE, tr.colour());
-      feed(tr, noteHz(i, -60, octave), 200);
-      assertColour(RED, tr.colour());
-      feed(tr, noteHz(i, 60, octave), 200);
-      assertColour(BLUE, tr.colour());
-      feed(tr, noteHz(i, 5, octave), 200);
-      assertColour(GREEN, tr.colour());
+      for (int cents : {-45, 0, 45}) {
+        Trainer tr;
+        feed(tr, noteHz(i, cents, octave), 500);
+        TEST_ASSERT_EQUAL_CHAR(NOTES[i].name, tr.target().name);
+        assertColour(cents < 0 ? RED : cents > 0 ? BLUE : GREEN, tr.colour());
+      }
     }
   }
 }
 
-void test_settles_only_when_nailed() {
+void test_between_notes_goes_to_the_closest() {
+  // Cents above C. E is 400, F 500, A 900, the next C 1200.
+  const struct { int cents; char note; Colour colour; } cases[] = {
+      {150, 'C', BLUE}, {250, 'E', RED}, {650, 'F', BLUE}, {750, 'A', RED},
+      {1000, 'A', BLUE}, {1100, 'C', RED}};
+  for (const auto& c : cases) {
+    Trainer tr;
+    feed(tr, noteHz(0, c.cents), 500);
+    TEST_ASSERT_EQUAL_CHAR(c.note, tr.target().name);
+    assertColour(c.colour, tr.colour());
+  }
+}
+
+void test_halfway_between_notes_does_not_flicker() {
+  Trainer tr;
+  feed(tr, noteHz(1, 45), 500);  // sharp E
+  for (int i = 0; i < 50; i++) {
+    feed(tr, noteHz(1, i % 2 ? 46 : 54), 96);
+    assertColour(BLUE, tr.colour());
+  }
+  feed(tr, noteHz(1, 70), 200);  // clearly nearer F now
+  TEST_ASSERT_EQUAL_CHAR('F', tr.target().name);
+  assertColour(RED, tr.colour());
+}
+
+void test_settles_if_nailed_otherwise_goes_off() {
   for (int i = 0; i < NOTE_COUNT; i++) {
     Trainer tr;
-    tr.select(i);
-    feed(tr, noteHz(i), 800);  // too short
+    feed(tr, noteHz(i), 1200);  // too short
     feed(tr, 0, 500);
-    assertColour(WHITE, tr.colour());
-    feed(tr, noteHz(i), 1800);
+    assertColour(OFF, tr.colour());
+    feed(tr, noteHz(i), 2200);
     assertColour(GREEN, tr.colour());
-    feed(tr, 0, 500);
+    feed(tr, 0, 60000);
     assertColour(NOTES[i].settled, tr.colour());
-    feed(tr, noteHz(i, 80), 200);  // new attempt clears it
+    feed(tr, noteHz(i, 45), 600);  // new attempt clears it
     feed(tr, 0, 500);
-    assertColour(WHITE, tr.colour());
+    assertColour(OFF, tr.colour());
   }
+}
+
+void test_letting_go_of_a_nailed_note_keeps_it() {
+  Trainer tr;
+  feed(tr, noteHz(2), 2200);      // nail F
+  feed(tr, noteHz(2, -90), 100);  // voice drops towards E as you stop
+  feed(tr, 0, 500);
+  assertColour(NOTES[2].settled, tr.colour());
+}
+
+void test_sliding_to_another_note_restarts_the_hold() {
+  Trainer tr;
+  feed(tr, noteHz(1), 1200);
+  feed(tr, noteHz(2), 1200);
+  TEST_ASSERT_NULL(tr.nailed());
+  feed(tr, noteHz(2), 600);
+  TEST_ASSERT_EQUAL_CHAR('F', tr.nailed()->name);
 }
 
 void test_wobble_ok_but_drift_restarts_hold() {
   Trainer a;
-  feed(a, noteHz(0), 1000);
+  feed(a, noteHz(0), 1300);
   feed(a, noteHz(0, 45), 96);
   feed(a, noteHz(0), 700);
-  TEST_ASSERT_TRUE(a.nailed());
+  TEST_ASSERT_NOT_NULL(a.nailed());
   Trainer b;
-  feed(b, noteHz(0), 1000);
+  feed(b, noteHz(0), 1300);
   feed(b, noteHz(0, 45), 400);
   feed(b, noteHz(0), 1000);
-  TEST_ASSERT_FALSE(b.nailed());
+  TEST_ASSERT_NULL(b.nailed());
 }
 
 void test_breath_gap_and_glitch_dont_flicker() {
@@ -134,8 +194,14 @@ int main() {
   RUN_TEST(test_pitch_weak_fundamental_and_noise);
   RUN_TEST(test_silence_and_noise_are_not_notes);
   RUN_TEST(test_cents_and_octaves);
-  RUN_TEST(test_colours_while_singing);
-  RUN_TEST(test_settles_only_when_nailed);
+  RUN_TEST(test_silent_and_talking_stay_off);
+  RUN_TEST(test_a_held_note_switches_on);
+  RUN_TEST(test_finds_the_note_by_itself);
+  RUN_TEST(test_between_notes_goes_to_the_closest);
+  RUN_TEST(test_halfway_between_notes_does_not_flicker);
+  RUN_TEST(test_settles_if_nailed_otherwise_goes_off);
+  RUN_TEST(test_letting_go_of_a_nailed_note_keeps_it);
+  RUN_TEST(test_sliding_to_another_note_restarts_the_hold);
   RUN_TEST(test_wobble_ok_but_drift_restarts_hold);
   RUN_TEST(test_breath_gap_and_glitch_dont_flicker);
   return UNITY_END();

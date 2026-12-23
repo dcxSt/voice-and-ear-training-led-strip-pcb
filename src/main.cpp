@@ -10,15 +10,13 @@
 
 namespace {
 
-constexpr int CHUNK = 128;  // 8 ms: how often the button and lights update
+constexpr int CHUNK = 128;  // 8 ms: how often the lights update
 static_assert(HOP % CHUNK == 0, "HOP must be a multiple of CHUNK");
 
 i2s_chan_handle_t mic = nullptr;
 float audio[pitch::FRAME] = {};
 int newSamples = 0;
 Trainer trainer;
-uint32_t blinkStartMs = 0;
-bool blinking = false;
 
 // --- Microphone ------------------------------------------------------------
 
@@ -95,20 +93,9 @@ void ledWrite(int i, float level) {
   ledc_update_duty(LEDC_HIGH_SPEED_MODE, ch);
 }
 
-void lightsUpdate(uint32_t nowMs) {
-  Colour c = trainer.colour();
-  float level = trainer.singing() ? LED_SINGING : LED_IDLE;
-
-  // After choosing a note, blink its own colour twice to say which it is.
-  if (blinking) {
-    const uint32_t t = nowMs - blinkStartMs;
-    if (t >= 800 || trainer.singing()) {
-      blinking = false;
-    } else {
-      c = trainer.note().settled;
-      level = (t / 200) % 2 == 0 ? LED_SINGING : 0;
-    }
-  }
+void lightsUpdate() {
+  const Colour c = trainer.colour();
+  const float level = trainer.singing() ? LED_SINGING : LED_SETTLED;
 
   // Glide to the new colour over a few tens of ms.
   static Colour shown{0, 0, 0};
@@ -121,46 +108,13 @@ void lightsUpdate(uint32_t nowMs) {
   ledWrite(2, shown.b);
 }
 
-// --- Button and serial -----------------------------------------------------
-
-void announce() {
-  Serial.printf("target: %c\n", trainer.note().name);
-  blinkStartMs = millis();
-  blinking = true;
-}
-
-bool buttonPressed() {
-  static bool down = false;
-  static int changed = 0;
-  const bool now = digitalRead(PIN_BUTTON) == LOW;
-  changed = now == down ? 0 : changed + 1;
-  if (changed < 3) return false;  // must be steady for ~24 ms
-  down = now;
-  changed = 0;
-  return down;
-}
-
-void serialUpdate() {
-  while (Serial.available()) {
-    const char ch = toupper(Serial.read());
-    for (int i = 0; i < NOTE_COUNT; i++) {
-      if (NOTES[i].name == ch) {
-        trainer.select(i);
-        announce();
-      }
-    }
-  }
-}
-
 }  // namespace
 
 void setup() {
   ledsBegin();
   Serial.begin(115200);
-  pinMode(PIN_BUTTON, INPUT_PULLUP);
   micBegin();
-  Serial.println("Voice trainer. Type c, e, f or a to pick a note, or press the button.");
-  announce();
+  Serial.println("Voice trainer. Hold a C, E, F or A.");
 }
 
 void loop() {
@@ -169,23 +123,17 @@ void loop() {
   } else {
     Serial.println("mic: no data");
   }
-  const uint32_t now = millis();
-
-  if (buttonPressed()) {
-    trainer.next();
-    announce();
-  }
-  serialUpdate();
 
   if (newSamples >= HOP) {
     newSamples = 0;
-    const bool wasNailed = trainer.nailed();
+    const Note* before = trainer.nailed();
     const float hz = pitch::detect(audio);
-    trainer.update(hz, now);
+    trainer.update(hz, millis());
     if (hz > 0 && trainer.singing()) {
-      Serial.printf("%c  %6.1f Hz  %+5.0f cents\n", trainer.note().name, hz, trainer.cents());
+      Serial.printf("%c  %6.1f Hz  %+5.0f cents\n", trainer.target().name, hz, trainer.cents());
     }
-    if (trainer.nailed() && !wasNailed) Serial.println("nailed it!");
+    const Note* nailed = trainer.nailed();
+    if (nailed && nailed != before) Serial.printf("nailed %c!\n", nailed->name);
   }
-  lightsUpdate(now);
+  lightsUpdate();
 }
