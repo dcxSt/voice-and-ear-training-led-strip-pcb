@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include <driver/i2s_std.h>
+#include <driver/ledc.h>
 #include <math.h>
 #include <string.h>
 
@@ -59,10 +60,39 @@ bool micRead() {
 
 // --- Lights ----------------------------------------------------------------
 
-void ledWrite(uint8_t pin, float level) {
-  constexpr float kMax = (1 << LED_PWM_BITS) - 1;
+constexpr uint8_t kLedPins[3] = {PIN_LED_R, PIN_LED_G, PIN_LED_B};
+constexpr uint32_t kLedFull = 1 << LED_PWM_BITS;  // duty for always on
+
+void ledsBegin() {
+  ledc_timer_config_t timer = {};
+  timer.speed_mode = LEDC_HIGH_SPEED_MODE;
+  timer.duty_resolution = static_cast<ledc_timer_bit_t>(LED_PWM_BITS);
+  timer.timer_num = LEDC_TIMER_0;
+  timer.freq_hz = LED_PWM_HZ;
+  timer.clk_cfg = LEDC_AUTO_CLK;
+  ESP_ERROR_CHECK(ledc_timer_config(&timer));
+  for (int i = 0; i < 3; i++) {
+    ledc_channel_config_t ch = {};
+    ch.gpio_num = kLedPins[i];
+    ch.speed_mode = LEDC_HIGH_SPEED_MODE;
+    ch.channel = static_cast<ledc_channel_t>(i);
+    ch.timer_sel = LEDC_TIMER_0;  // shared, so the three stay in step
+    ESP_ERROR_CHECK(ledc_channel_config(&ch));
+  }
+}
+
+// Red pulses at the start of each PWM cycle, green in the middle, blue at the
+// end. Pulsing all three together would draw the strips' whole current in one
+// spike, up to twice the ripple in the board's input capacitor.
+void ledWrite(int i, float level) {
   // Squared, because eyes see half power as much brighter than half.
-  ledcWrite(pin, static_cast<uint32_t>(lroundf(level * level * LED_MAX * kMax)));
+  const uint32_t duty = lroundf(level * level * LED_MAX * kLedFull);
+  // End blue one count early: a pulse ending exactly on the timer's wrap might
+  // never switch off.
+  const uint32_t start = duty < kLedFull ? (kLedFull - 1 - duty) * i / 2 : 0;
+  const auto ch = static_cast<ledc_channel_t>(i);
+  ledc_set_duty_with_hpoint(LEDC_HIGH_SPEED_MODE, ch, duty, start);
+  ledc_update_duty(LEDC_HIGH_SPEED_MODE, ch);
 }
 
 void lightsUpdate(uint32_t nowMs) {
@@ -86,9 +116,9 @@ void lightsUpdate(uint32_t nowMs) {
   shown.r += kGlide * (c.r * level - shown.r);
   shown.g += kGlide * (c.g * level - shown.g);
   shown.b += kGlide * (c.b * level - shown.b);
-  ledWrite(PIN_LED_R, shown.r);
-  ledWrite(PIN_LED_G, shown.g);
-  ledWrite(PIN_LED_B, shown.b);
+  ledWrite(0, shown.r);
+  ledWrite(1, shown.g);
+  ledWrite(2, shown.b);
 }
 
 // --- Button and serial -----------------------------------------------------
@@ -125,10 +155,7 @@ void serialUpdate() {
 }  // namespace
 
 void setup() {
-  for (uint8_t pin : {PIN_LED_R, PIN_LED_G, PIN_LED_B}) {
-    if (!ledcAttach(pin, LED_PWM_HZ, LED_PWM_BITS)) log_e("PWM setup failed on pin %d", pin);
-    ledcWrite(pin, 0);
-  }
+  ledsBegin();
   Serial.begin(115200);
   pinMode(PIN_BUTTON, INPUT_PULLUP);
   micBegin();

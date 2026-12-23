@@ -7,7 +7,7 @@
 	(title_block
 		(title "Voice trainer LED strip driver")
 		(date "2026-12-22")
-		(rev "1")
+		(rev "2")
 		(comment 1 "ESP32 DevKit V1 + INMP441 mic, drives two 12 V RGB strips")
 		(comment 2 "github.com/dcxSt/voice-and-ear-training-led-strip-pcb")
 	)
@@ -5227,7 +5227,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100uF 35V"
+		(property "Value" "470uF 25V"
 			(at 61.976 52.324 0)
 			(effects
 				(font
@@ -5236,7 +5236,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:CP_Elec_6.3x7.7"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm"
 			(at 60.96 49.53 0)
 			(hide yes)
 			(effects
@@ -5263,7 +5263,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2836437"
+		(property "Part" "Rubycon 25ZLJ470M10X12.5 (LCSC C108865), 1.7 A ripple. Low-ESR, 25 V, 1.7 A or more"
 			(at 60.96 49.53 0)
 			(hide yes)
 			(effects
@@ -6434,7 +6434,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "22uF 16V"
+		(property "Value" "22uF 25V"
 			(at 158.496 52.324 0)
 			(effects
 				(font
@@ -6443,7 +6443,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
 			(at 157.48 49.53 0)
 			(hide yes)
 			(effects
@@ -6470,7 +6470,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C98190"
+		(property "LCSC" "C12891"
 			(at 157.48 49.53 0)
 			(hide yes)
 			(effects
@@ -6588,7 +6588,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "22uF 16V"
+		(property "Value" "22uF 25V"
 			(at 171.196 52.324 0)
 			(effects
 				(font
@@ -6597,7 +6597,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
 			(at 170.18 49.53 0)
 			(hide yes)
 			(effects
@@ -6624,7 +6624,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C98190"
+		(property "LCSC" "C12891"
 			(at 170.18 49.53 0)
 			(hide yes)
 			(effects
@@ -6723,160 +6723,6 @@
 			(type default)
 		)
 		(uuid "a13b068a-80a0-5c81-9fa4-78c9d095eb3c")
-	)
-	(symbol
-		(lib_id "Device:C")
-		(at 182.88 49.53 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "43f32eaf-873d-5de7-a364-b8502f03a42c")
-		(property "Reference" "C8"
-			(at 185.42 48.26 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "22uF 16V"
-			(at 183.896 52.324 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
-			(at 182.88 49.53 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 182.88 49.53 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Unpolarized capacitor"
-			(at 182.88 49.53 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C98190"
-			(at 182.88 49.53 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "0ba258f3-5d38-5bc5-b48b-1c55b3239e47")
-		)
-		(pin "2"
-			(uuid "088647ac-fd44-5ebe-abd6-1e2cb41b49f2")
-		)
-		(instances
-			(project "voice-trainer"
-				(path "/9d23b998-f643-5277-aa9d-4d9e969602a2"
-					(reference "C8")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 182.88 53.34 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "ecf120ba-1b02-541c-beeb-3be5d1842f20")
-		(property "Reference" "#PWR16"
-			(at 182.88 53.34 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 182.88 57.404 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 182.88 53.34 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 182.88 53.34 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 182.88 53.34 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "d23f39b4-c2d5-5a17-b224-e086a6f19a7e")
-		)
-		(instances
-			(project "voice-trainer"
-				(path "/9d23b998-f643-5277-aa9d-4d9e969602a2"
-					(reference "#PWR16")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 182.88 43.18)
-			(xy 182.88 45.72)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a4e63a8a-a2e5-573c-96a6-254bde586187")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -7879,7 +7725,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A"
+		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm_H13mm"
 			(at 264.16 64.77 0)
 			(hide yes)
 			(effects
@@ -7906,7 +7752,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C318884"
+		(property "Part" "6x6 mm through-hole tactile switch, 13 mm tall or to suit a case"
 			(at 264.16 64.77 0)
 			(hide yes)
 			(effects
@@ -10796,7 +10642,7 @@
 			)
 		)
 	)
-	(text "Notes\n- J1: 12 V DC supply. 5 A for one 5 m spool, 8 A for two. Fit an inline fuse in its + lead (4 A / 7.5 A).\n- Q4 blocks a reversed supply. Drain faces the input; its body diode starts conduction, then R7 turns it on.\n- U1 section is copied from github.com/dcxSt/ventilation.\n- D1 lets USB and 12 V both be connected while flashing.\n- R4-R6 keep the strips off while the ESP32 boots.\n- J2 pin 1 is B, J3 pin 1 is +12V. Follow the silkscreen, not the pin numbers.\n- J4: INMP441 on a cable of 15 cm or less. L/R tied to GND = left channel."
+	(text "Notes\n- J1: 12 V DC supply. 5 A for one 5 m spool, 8 A for two. Fit an inline fuse in its + lead (4 A / 7.5 A).\n- Q4 blocks a reversed supply. Drain faces the input; its body diode starts conduction, then R7 turns it on.\n- C1 carries the strips' PWM ripple: use a low-ESR part rated 1.7 A or more.\n- U1 section is copied from github.com/dcxSt/ventilation.\n- D1 lets USB and 12 V both be connected while flashing.\n- R4-R6 keep the strips off while the ESP32 boots. D3-D5 catch voltage spikes from long strip wiring.\n- J2 pin 1 is B, J3 pin 1 is +12V. Follow the silkscreen, not the pin numbers.\n- J4: INMP441 on a cable of 15 cm or less. L/R tied to GND = left channel."
 		(exclude_from_sim no)
 		(at 15.24 156.21 0)
 		(effects
@@ -10818,12 +10664,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "6ec9e9b3-54c5-5325-a1b9-43027a706d04")
-	)
-	(junction
-		(at 182.88 43.18)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "0c14a58d-bc1d-52dc-85c0-1d6f38731700")
 	)
 	(junction
 		(at 170.18 43.18)
@@ -10926,6 +10766,919 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "7ff58e36-d0e1-56e0-b059-6baa225a3077")
+	)
+	(symbol
+		(lib_id "Device:D_Schottky")
+		(at 119.38 142.24 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "ac481479-5d42-4999-8989-e631786d5697")
+		(property "Reference" "D3"
+			(at 119.38 138.684 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "B5819W"
+			(at 119.38 145.796 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Diode_SMD:D_SOD-123"
+			(at 119.38 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 119.38 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Schottky diode"
+			(at 119.38 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C8598"
+			(at 119.38 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c5f1f3dd-3d93-4982-8c09-b16bb8561f3e")
+		)
+		(pin "2"
+			(uuid "84131a39-fa5f-41fd-953a-352da61862e0")
+		)
+		(instances
+			(project "voice-trainer"
+				(path "/9d23b998-f643-5277-aa9d-4d9e969602a2"
+					(reference "D3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 113.03 142.24)
+			(xy 115.57 142.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bbfccdfa-70b8-4268-925c-763efbc3444f")
+	)
+	(label "STRIP_G"
+		(at 113.03 142.24 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "39a37e68-34fe-4b4c-9594-3bf5bf966328")
+	)
+	(wire
+		(pts
+			(xy 123.19 142.24)
+			(xy 127 142.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e715debe-a4b6-4e25-a065-765e633b1783")
+	)
+	(wire
+		(pts
+			(xy 127 142.24)
+			(xy 127 140.97)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "46ae3a80-346e-4af8-90b2-344ae3ce2a96")
+	)
+	(symbol
+		(lib_id "power:+12V")
+		(at 127 140.97 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "f16b7823-2d40-4e20-946e-7ed8bc4f9e75")
+		(property "Reference" "#PWR35"
+			(at 127 140.97 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+12V"
+			(at 127 137.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 127 140.97 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 127 140.97 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+12V\""
+			(at 127 140.97 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "25670937-cc39-4ac7-af4d-9e206b90d761")
+		)
+		(instances
+			(project "voice-trainer"
+				(path "/9d23b998-f643-5277-aa9d-4d9e969602a2"
+					(reference "#PWR35")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:D_Schottky")
+		(at 154.94 142.24 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d89e6d4a-5575-40db-a877-01e8d9fc3e58")
+		(property "Reference" "D4"
+			(at 154.94 138.684 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "B5819W"
+			(at 154.94 145.796 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Diode_SMD:D_SOD-123"
+			(at 154.94 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 154.94 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Schottky diode"
+			(at 154.94 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C8598"
+			(at 154.94 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d6aa216f-111c-4078-8519-03962a550c85")
+		)
+		(pin "2"
+			(uuid "919571f3-f790-4b6d-86db-935172e03dc6")
+		)
+		(instances
+			(project "voice-trainer"
+				(path "/9d23b998-f643-5277-aa9d-4d9e969602a2"
+					(reference "D4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 148.59 142.24)
+			(xy 151.13 142.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dc7b710c-e522-4cdf-b630-4b3a1666339d")
+	)
+	(label "STRIP_R"
+		(at 148.59 142.24 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "6e0bd638-ddbe-4169-9763-99738ea3dc61")
+	)
+	(wire
+		(pts
+			(xy 158.75 142.24)
+			(xy 162.56 142.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ecaf57d7-b1d1-4329-a3b1-07da23f4f6c0")
+	)
+	(wire
+		(pts
+			(xy 162.56 142.24)
+			(xy 162.56 140.97)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a3dbce9f-78b7-4a7c-9321-ed6fb25ebf84")
+	)
+	(symbol
+		(lib_id "power:+12V")
+		(at 162.56 140.97 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "6d809b49-b4a9-44d5-9943-596e69ae9b83")
+		(property "Reference" "#PWR36"
+			(at 162.56 140.97 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+12V"
+			(at 162.56 137.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 162.56 140.97 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 162.56 140.97 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+12V\""
+			(at 162.56 140.97 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "02d56684-ee6f-45d9-9a21-3ddb548ec162")
+		)
+		(instances
+			(project "voice-trainer"
+				(path "/9d23b998-f643-5277-aa9d-4d9e969602a2"
+					(reference "#PWR36")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:D_Schottky")
+		(at 190.5 142.24 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c2a70645-2faa-456f-beba-9ba809547d48")
+		(property "Reference" "D5"
+			(at 190.5 138.684 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "B5819W"
+			(at 190.5 145.796 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Diode_SMD:D_SOD-123"
+			(at 190.5 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 190.5 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Schottky diode"
+			(at 190.5 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C8598"
+			(at 190.5 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7798ffc4-fc2b-4588-bbc4-1a018f81bdf3")
+		)
+		(pin "2"
+			(uuid "1881adc1-0c8d-44b5-9559-9daaa9aaada5")
+		)
+		(instances
+			(project "voice-trainer"
+				(path "/9d23b998-f643-5277-aa9d-4d9e969602a2"
+					(reference "D5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 184.15 142.24)
+			(xy 186.69 142.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9269b80c-41ff-4182-947b-2db37505512f")
+	)
+	(label "STRIP_B"
+		(at 184.15 142.24 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "4b8da2ca-7966-468d-9b20-5741e08e9726")
+	)
+	(wire
+		(pts
+			(xy 194.31 142.24)
+			(xy 198.12 142.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c2ea6f2e-f29e-4c50-86e7-fb9f04587c6c")
+	)
+	(wire
+		(pts
+			(xy 198.12 142.24)
+			(xy 198.12 140.97)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bffd5843-b2fd-4878-903b-7fac9be2e8d8")
+	)
+	(symbol
+		(lib_id "power:+12V")
+		(at 198.12 140.97 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "8e84a009-180d-4abf-b6a5-b802be2dcb29")
+		(property "Reference" "#PWR37"
+			(at 198.12 140.97 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+12V"
+			(at 198.12 137.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 198.12 140.97 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 198.12 140.97 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+12V\""
+			(at 198.12 140.97 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "72b4b768-a02e-46e4-9e91-91d9ef09170b")
+		)
+		(instances
+			(project "voice-trainer"
+				(path "/9d23b998-f643-5277-aa9d-4d9e969602a2"
+					(reference "#PWR37")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 271.78 116.84 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "5ce9e32a-15b4-44ca-8bfd-a3ddbb3b9243")
+		(property "Reference" "C9"
+			(at 274.32 115.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "22uF 25V"
+			(at 272.796 119.634 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
+			(at 271.78 116.84 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 271.78 116.84 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 271.78 116.84 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C12891"
+			(at 271.78 116.84 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4ba77b23-df6b-4075-b2b9-2e9d8b3627fd")
+		)
+		(pin "2"
+			(uuid "2698e5f8-ae91-484f-b6ce-796c228e2ebc")
+		)
+		(instances
+			(project "voice-trainer"
+				(path "/9d23b998-f643-5277-aa9d-4d9e969602a2"
+					(reference "C9")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+12V")
+		(at 271.78 113.03 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "cbe85951-176e-422c-8b31-2fc94a55b6b8")
+		(property "Reference" "#PWR38"
+			(at 271.78 113.03 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+12V"
+			(at 271.78 109.22 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 271.78 113.03 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 271.78 113.03 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+12V\""
+			(at 271.78 113.03 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "08d28e29-54c5-48e9-a85d-f88c6497403b")
+		)
+		(instances
+			(project "voice-trainer"
+				(path "/9d23b998-f643-5277-aa9d-4d9e969602a2"
+					(reference "#PWR38")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 271.78 120.65 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "3b6b91b5-0a53-464e-9840-d126e65a9f51")
+		(property "Reference" "#PWR39"
+			(at 271.78 120.65 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 271.78 124.714 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 271.78 120.65 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 271.78 120.65 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 271.78 120.65 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "943db3ae-e723-47cf-8739-4cb132f117b4")
+		)
+		(instances
+			(project "voice-trainer"
+				(path "/9d23b998-f643-5277-aa9d-4d9e969602a2"
+					(reference "#PWR39")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 233.68 64.77 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "28d7153d-5462-4f06-a5a1-514fedc0b0bd")
+		(property "Reference" "R9"
+			(at 235.712 63.754 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100k"
+			(at 235.712 65.786 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 233.68 64.77 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 233.68 64.77 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 233.68 64.77 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25803"
+			(at 233.68 64.77 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0afb90a2-111a-4adb-a319-8b34b6db2ad7")
+		)
+		(pin "2"
+			(uuid "268cac41-4e8c-4dde-a587-94f45f9e359d")
+		)
+		(instances
+			(project "voice-trainer"
+				(path "/9d23b998-f643-5277-aa9d-4d9e969602a2"
+					(reference "R9")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "MIC_SD"
+		(at 233.68 60.96 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "bd23a217-aa5b-4c6e-8489-9d468948d2b1")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 233.68 68.58 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "a5fabfeb-80c1-4e6b-8d91-ec2d7b77d682")
+		(property "Reference" "#PWR40"
+			(at 233.68 68.58 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 233.68 72.644 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 233.68 68.58 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 233.68 68.58 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 233.68 68.58 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "56b42928-3a58-4d59-8b0f-a7577230f295")
+		)
+		(instances
+			(project "voice-trainer"
+				(path "/9d23b998-f643-5277-aa9d-4d9e969602a2"
+					(reference "#PWR40")
+					(unit 1)
+				)
+			)
+		)
 	)
 	(sheet_instances
 		(path "/"

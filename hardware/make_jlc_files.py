@@ -35,13 +35,13 @@ KICAD_DIODE = {'1': 'K', '2': 'A'}
 # JLC rotation minus KiCad rotation, for parts already checked, so they need no download.
 # KiCad and JLC share the same centre for all of these.
 KNOWN = {
-    # Checked on the ventilation board (same part, same KiCad footprint)
-    'C2836437': 0, 'C14663': 0, 'C167874': 0, 'C8678': 0, 'C2297': 0, 'C25804': 0, 'C22775': 0, 'C4190': 0,
+    # Checked on the ventilation board; U1, D1, D2 and L1 checked again here
+    'C14663': 0, 'C167874': 0, 'C8678': 0, 'C2297': 0, 'C25804': 0, 'C22775': 0, 'C4190': 0,
     'C2071056': -90,
-    # Unpolarised two-pad capacitors: either way round is fine
-    'C12891': 0, 'C98190': 0,
-    # Fitted against JLC's footprints on 2026-12-22 (Q1-Q3, Q4, SW1)
-    'C20917': 180, 'C16072': -90, 'C318884': 0,
+    # Unpolarised two-pad parts: either way round is fine
+    'C12891': 0, 'C25803': 0,
+    # Fitted against JLC's footprints on 2026-12-22 (Q1-Q3, Q4, D3-D5)
+    'C20917': 180, 'C16072': -90, 'C8598': 0,
 }
 
 

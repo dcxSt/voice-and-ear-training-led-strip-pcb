@@ -86,8 +86,8 @@ copper as if looking down through the board, so they're mirror images.
   wide here because this is where the high current flows.
 - **Bottom layer:** almost all ground, the shared return path for everything.
 
-The screw terminals and button are missing from the renders only because KiCad
-has no 3D models for them.
+The screw terminals are missing from the renders only because KiCad has no 3D
+model for them.
 
 To see or change the design, open `hardware/voice-trainer.kicad_pro` in
 [KiCad](https://www.kicad.org/) 10 (free). Parts list, ordering steps and
@@ -182,7 +182,7 @@ pio test -e native      # run the tests on your computer, no ESP32 needed
 | Too hard / too easy | `IN_TUNE_CENTS`, `OUT_TUNE_CENTS`, `NAILED_MS` |
 | Must sing the exact octave (C4, E4, F4, A4) | `ANY_OCTAVE = false` |
 | Supply too small, or too bright | lower `LED_MAX` |
-| `mic: no data`, or never a pitch | check SCK, WS, SD, and L/R to GND |
+| Never shows a pitch | check the mic wiring: SCK, WS, SD, and L/R to GND |
 
 ## The code
 

@@ -8,8 +8,8 @@ the firmware is the same as on the breadboard.
 
 **Not built or tested yet.** KiCad's electrical and layout checks pass with 0
 errors and 0 warnings, but nobody has made one. Get the breadboard version
-working before you order. (The screw terminals and the button are missing from
-the render only because KiCad has no 3D models for them.)
+working before you order. (The screw terminals are missing from
+the render only because this KiCad install has no 3D models for them.)
 
 ![Schematic](docs/schematic.png)
 
@@ -22,7 +22,9 @@ the render only because KiCad has no 3D models for them.)
 - Q1, Q2 and Q3 switch red, green and blue. R4–R6 keep the strips off while the
   ESP32 boots.
 - All the high current is in wide top-layer copper along the right and bottom
-  edges. The bottom layer is almost all ground.
+  edges. It returns through ground on both layers; the bottom is almost all ground.
+- C1 supplies the fast current pulses of the dimmed strips. D3–D5 catch the
+  voltage spikes that long strip wires make when they switch off.
 - The microphone goes on a cable (15 cm or less) from J4, so it can point at you.
 
 | File | What it is |
@@ -41,9 +43,15 @@ the render only because KiCad has no 3D models for them.)
 | --- | --- | --- |
 | Total at 12 V, all colours on (0.6 A/m) | 3 A | 6 A |
 | Current per MOSFET | 1 A | 2 A |
-| Heat per MOSFET (AO3400A, 48 mΩ worst case) | 0.05 W | 0.19 W |
+| Heat per MOSFET (AO3400A, including switching) | under 0.1 W | about 0.25 W |
+| Ripple in C1 (rated 1.7 A), idle white | 0.5 A | 1.0 A |
+| Ripple in C1, brief peak while fading | 0.9 A | 1.75 A |
 | Supply | 12 V 5 A | 12 V 8 A |
 | Fuse, inline in the 12 V + wire | 4 A | 7.5 A |
+
+The ripple figures rely on the firmware pulsing the three colours at different
+moments. Code that pulses them together doubles the ripple and will overheat C1
+with two strips.
 
 0.6 A/m assumes 30 LEDs per metre. **There is no fuse on the board**, so fit an
 inline one.
@@ -68,34 +76,49 @@ inline one.
 3. In the placement preview, check these before paying:
    - U1, Q4: the dot is by the small silkscreen triangle.
    - Q1–Q3: the single leg points right, towards the terminals.
-   - D1: the band faces the DevKit. C1: + is on the left.
-4. Solder these yourself: J1, J2, J3 (screw terminals), J4 (1x6 header) and the
-   two 1x15 DevKit sockets.
+   - D1: the band faces the DevKit. D3: the band faces up, towards the 12V
+     terminal. D4, D5: the band faces left.
+4. Solder these yourself: C1 (+ on the left, long leg), SW1, J1, J2, J3, J4 and
+   the two 1x15 DevKit sockets. The 12 V and ground pads soak up heat: use a hot
+   iron with a wide tip, and check the solder flows right through the hole.
 
 ## Parts
 
-LCSC prices checked 2026-12-22, each, at the smallest quantity. About $2 per
-board, before headers, DevKit, microphone and assembly fees.
+JLC prices checked 2026-12-22, each, at the smallest quantity. About $2.30 per
+board, before headers, DevKit, microphone and assembly.
 
-| Ref | Part | LCSC | USD |
-| --- | --- | --- | --- |
-| Q1, Q2, Q3 | AO3400A N-MOSFET, SOT-23 | C20917 | 0.079 |
-| Q4 | AO4407A P-MOSFET, SOIC-8 | C16072 | 0.343 |
-| U1 | AP63205WU-7, 5 V 2 A buck, TSOT-23-6 | C2071056 | 0.465 |
-| L1 | 4.7 µH, FNR4030S4R7MT | C167874 | 0.079 |
-| C1 | 100 µF 35 V, 6.3 x 7.7 mm | C2836437 | 0.049 |
-| C2 | 22 µF **25 V**, 1206 (12 V side) | C12891 | 0.081 |
-| C5, C6, C8 | 22 µF 16 V, 0805 (5 V side only) | C98190 | 0.037 |
-| C3, C4, C7 | 100 nF 50 V, 0603 | C14663 | 0.005 |
-| D1 | SS34 Schottky, SMA | C8678 | 0.035 |
-| D2 | green LED, 0805 | C2297 | 0.017 |
-| R1, R2, R3 | 100 Ω, 0603 | C22775 | 0.002 |
-| R4, R5, R6, R7 | 10 kΩ, 0603 | C25804 | 0.002 |
-| R8 | 2.2 kΩ, 0603 | C4190 | 0.002 |
-| SW1 | tactile switch, 5.1 mm SMD | C318884 | 0.020 |
-| J1 / J2 / J3 | 5 mm 2-way screw terminals: 1 / 2 / 2 | C474881 | 0.102 |
-| J4 | 1x6 2.54 mm header | – | – |
-| U2 | 2x 1x15 female header, 2.54 mm | – | – |
+| Ref | Part | LCSC | USD | JLC fee? |
+| --- | --- | --- | --- | --- |
+| Q1, Q2, Q3 | AO3400A N-MOSFET, SOT-23 | C20917 | 0.078 | – |
+| Q4 | AO4407A P-MOSFET, SOIC-8 | C16072 | 0.338 | yes |
+| U1 | AP63205WU-7, 5 V 2 A buck, TSOT-23-6 | C2071056 | 0.461 | yes |
+| L1 | 4.7 µH, FNR4030S4R7MT | C167874 | 0.051 | yes |
+| C2, C5, C6, C9 | 22 µF 25 V, 1206 | C12891 | 0.080 | – |
+| C3, C4, C7 | 100 nF 50 V, 0603 | C14663 | 0.004 | – |
+| D1 | SS34 Schottky, SMA | C8678 | 0.034 | – |
+| D2 | green LED, 0805 | C2297 | 0.016 | – |
+| D3, D4, D5 | B5819W Schottky, SOD-123 | C8598 | 0.024 | – |
+| R1, R2, R3 | 100 Ω, 0603 | C22775 | 0.002 | – |
+| R4, R5, R6, R7 | 10 kΩ, 0603 | C25804 | 0.002 | – |
+| R8 | 2.2 kΩ, 0603 | C4190 | 0.002 | – |
+| R9 | 100 kΩ, 0603 | C25803 | 0.002 | – |
+| C1 | 470 µF 25 V low-ESR, Rubycon 25ZLJ470M10X12.5 | C108865 | 0.145 | hand-solder |
+| SW1 | 6x6 mm through-hole button, 13 mm tall | – | ~0.05 | hand-solder |
+| J1 / J2 / J3 | 5 mm 2-way screw terminals: 1 / 2 / 2 | C474881 | 0.101 | hand-solder |
+| J4 | 1x6 2.54 mm header | – | – | hand-solder |
+| U2 | 2x 1x15 female header, 2.54 mm | – | – | hand-solder |
+
+**C1 must be a low-ESR type rated for 1.7 A of ripple or more.** An ordinary
+470 µF capacitor looks the same and will overheat.
+
+**Why these parts:** JLC charges about $3 per order for each different
+"extended" part, which is more than all the parts on a board. So everything here
+is a fee-free basic part or one you solder yourself, except Q4, U1 and L1:
+
+- **Q4:** the only fee-free P-MOSFET that fits (AO3401A) would need three in
+  parallel and extra resistors, and its gate limit is right at 12 V.
+- **U1 and L1:** the fee-free converter (XL1509-5.0) needs a much bigger inductor
+  and a second large capacitor, both hand-soldered.
 
 ## First power-up
 
@@ -106,6 +129,11 @@ board, before headers, DevKit, microphone and assembly fees.
 3. **Unplug, add the DevKit** with its USB end at the edge marked *USB end*.
    Power up: `3V3` reads 3.3 V.
 4. **Unplug, add the microphone and 1 m of strip.** Test, then try a full strip.
+
+**Always wire strips with the power off,** and check with a multimeter that `12V`
+isn't shorted to `G`, `R` or `B` first. That short can destroy a MOSFET faster
+than the fuse blows. When you plug in, connect the board first and the wall end
+of the supply last; it makes a smaller current surge.
 
 ## Editing it
 
