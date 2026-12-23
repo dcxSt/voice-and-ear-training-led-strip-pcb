@@ -5,3 +5,6 @@
 *-backups/
 fp-info-cache
 *.lck
+
+# JLC footprint cache written by hardware/make_jlc_files.py
+hardware/fab/.jlc-footprints/

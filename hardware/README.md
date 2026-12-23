@@ -1,107 +1,81 @@
-# PCB plan
+# Voice trainer board
 
-A carrier board the ESP32 DevKit plugs into. It takes 12 V, makes 5 V for the
-ESP32, and drives one or two 5 m RGB spools. Build the breadboard version first.
+One board that the ESP32 DevKit plugs into. It takes 12 V, makes 5 V for the
+ESP32, and drives one or two 5 m RGB strips. The pins match `src/config.h`, so
+the firmware is the same as on the breadboard.
 
-It reuses three pieces from
-[ventilation](https://github.com/dcxSt/ventilation/tree/main/hardware): the
-30-pin DevKit socket footprint, the AP63205 5 V buck section, and the
-`make_jlc_files.py` assembly script.
+![3D render](docs/render-3d.png)
 
-## Design numbers
+**Not built or tested yet.** KiCad's electrical and layout checks pass with 0
+errors and 0 warnings, but nobody has made one. Get the breadboard version
+working before you order. (The screw terminals and the button are missing from
+the render only because KiCad has no 3D models for them.)
 
-| | One 5 m spool | Two spools |
+![Schematic](docs/schematic.png)
+
+- 84 x 58.5 mm, 2 layers, the same outline and mounting holes as the
+  [ventilation](https://github.com/dcxSt/ventilation/tree/main/hardware) board.
+  Its 5 V converter layout is reused here.
+- 12 V screw terminal → reverse-polarity MOSFET Q4 → both strips and the 5 V
+  converter U1 → D1 → DevKit `VIN`. D1 lets USB and 12 V be connected together
+  while you flash.
+- Q1, Q2 and Q3 switch red, green and blue. R4–R6 keep the strips off while the
+  ESP32 boots.
+- All the high current is in wide top-layer copper along the right and bottom
+  edges. The bottom layer is almost all ground.
+- The microphone goes on a cable (15 cm or less) from J4, so it can point at you.
+
+| File | What it is |
+| --- | --- |
+| `voice-trainer.kicad_pro` | The KiCad 10 project. Open this. |
+| `docs/schematic.pdf`, `docs/render-*.png` | Viewable without KiCad |
+| `fab/voice-trainer-jlcpcb.zip` | Gerbers and drill files, ready to upload |
+| `fab/bom.csv` | Full parts list |
+| `fab/jlc-bom.csv`, `fab/jlc-cpl.csv` | Parts and placement for JLC assembly |
+| `fab/fit-check-print-at-100pct.pdf` | 1:1 printout to test-fit the parts |
+| `build_fab.sh` | Checks the design and regenerates `fab/` and `docs/` |
+
+## Current and power supply
+
+| | One 5 m strip | Two strips |
 | --- | --- | --- |
-| Total 12 V current (0.6 A/m, all colours on) | 3 A | 6 A |
+| Total at 12 V, all colours on (0.6 A/m) | 3 A | 6 A |
 | Current per MOSFET | 1 A | 2 A |
 | Heat per MOSFET (AO3400A, 48 mΩ worst case) | 0.05 W | 0.19 W |
 | Supply | 12 V 5 A | 12 V 8 A |
-| Fuse (inline, in the supply lead) | 4 A | 7.5 A |
+| Fuse, inline in the 12 V + wire | 4 A | 7.5 A |
 
-The 0.6 A/m assumes 30 LEDs/m. Measure your strip before choosing a supply.
-No heatsinks needed.
+0.6 A/m assumes 30 LEDs per metre. **There is no fuse on the board**, so fit an
+inline one.
 
-## Schematic
+## Check before ordering
 
-```text
-J1 12V ─ Q4 (reverse polarity) ─┬─ +12V ─┬─ J2/J3 strip +12V
-                                │        └─ C1 100 µF
-                                └─ U1 buck ─ +5V ─ D1 ─ DevKit VIN
-DevKit D25/D26/D27 ─ 100 Ω ─ gate Q1/Q2/Q3 ─ drain ─ strip R/G/B
-                               └ 10 kΩ ─ GND
-DevKit 3V3, D14, D33, D32 ─ J4 microphone      D13 ─ SW1 ─ GND
-```
+1. **Paper fit test.** Print `fab/fit-check-print-at-100pct.pdf` at 100 %, check
+   the outline is 84 x 58.5 mm, and try the DevKit and terminals in the holes.
+   The DevKit's two pin rows must be 25.4 mm apart.
+2. **Terminal current rating.** The seller's datasheet for the J1 terminal should
+   say 10 A or more.
+3. **Strip wire order.** Find each colour with a multimeter or a 12 V supply. J2
+   and J3 are labelled `12V G R B`; J2 pin 1 is B and J3 pin 1 is 12V, so go by
+   the labels.
 
-Every connection:
+## Ordering (JLCPCB)
 
-| Net | Connects |
-| --- | --- |
-| `VIN_RAW` | J1.1, Q4 drain |
-| `+12V` | Q4 source, C1+, C2, C3, U1 VIN and EN, J2.+12V, J3.+12V |
-| `Q4_G` | Q4 gate, R7 (10k to GND) |
-| `SW` | U1 SW, L1, C4 |
-| `BST` | U1 BST, C4 |
-| `+5V` | L1, U1 FB, C5, C6, D1 anode, R8 |
-| `ESP_VIN` | D1 cathode, DevKit VIN |
-| `+3V3` | DevKit 3V3, J4.VDD, C7 |
-| `R_GPIO` / `G_GPIO` / `B_GPIO` | DevKit D25 / D26 / D27, R1 / R2 / R3 |
-| `R_GATE` / `G_GATE` / `B_GATE` | R1 / R2 / R3, R4 / R5 / R6 (10k to GND), Q1 / Q2 / Q3 gate |
-| `STRIP_R` / `STRIP_G` / `STRIP_B` | Q1 / Q2 / Q3 drain, J2 and J3 R / G / B |
-| `MIC_SCK` / `MIC_WS` / `MIC_SD` | DevKit D14 / D33 / D32, J4 |
-| `BTN` | DevKit D13, SW1 |
-| `LED_A` | R8, D2 anode |
-| `GND` | J1.2, Q1–Q3 source, U1 GND, all capacitor returns, D2 cathode, SW1, both DevKit GNDs, J4.GND, J4.L/R |
-
-Q4 looks backwards, but drain to the input is correct: its body diode starts it
-conducting, then the gate turns it fully on. With the supply reversed it stays
-off. A series diode would waste about 3 W at 6 A.
-
-D1 lets USB and 12 V both be plugged in while you flash.
-
-## Layout
-
-2 layers, 1 oz copper, about 84 x 58.5 mm (the same as the fan board), small
-parts on top. Every signal is on the `VIN` side of the DevKit except `3V3`.
-
-```text
- ┌───────────────────────────────────────────────┐
- │ o   USB end                 U1 L1    C1    o  │
- │   ┌─────────────┐  D1       C2-C6    Q4  ┌──┐ │
- │   │3V3       VIN│  D2                    │J1│ │ 12 V in
- │   │GND       GND│                        └──┘ │
- │   │          D13│── SW1                       │
- │   │   ESP32  D14│──────┐            Q1     J2 │ strip 1
- │   │  DevKit  D27│─ R3  │            Q2        │
- │   │          D26│─ R2  │            Q3     J3 │ strip 2
- │   │          D25│─ R1  │                      │
- │   │      D33 D32│──────┴── J4 mic             │
- │   └─────────────┘                             │
- │ o   antenna: no copper here                o  │
- └───────────────────────────────────────────────┘
-```
-
-Order of work, most important first:
-
-1. **Place J1, Q4, J2, J3 and Q1–Q3 together on the right edge.** All the high
-   current then stays in one corner, away from the ESP32 and microphone.
-2. **Use copper pours, not traces, for `+12V` and the MOSFET ground return.**
-   Make them at least 5 mm wide everywhere. Make `STRIP_R/G/B` at least 2 mm wide.
-3. **Fill the bottom with a solid GND plane.** Put 4 or more vias beside each
-   MOSFET source and at least 8 at J1's ground.
-4. **Copy the buck layout from the fan board** without rearranging it. C2 and C3
-   sit right against U1, and `SW` stays short.
-5. Put R1–R3 and R4–R6 close to the MOSFET gates.
-6. Route the signals last, at 0.25 mm. Keep `MIC_*` away from U1, L1 and `STRIP_*`.
-7. Label every connector pin on the silkscreen, plus `12V`, `+` and `−`.
-8. Run ERC and DRC to 0 errors, then print it 1:1 and test-fit the real parts.
-
-The microphone goes on a cable (15 cm or less), not on the board, so it can
-point at you.
+1. Upload `fab/voice-trainer-jlcpcb.zip`. Keep the defaults: 2 layers, 1.6 mm,
+   1 oz copper.
+2. Turn on **PCB Assembly**, top side, and upload `fab/jlc-bom.csv` and
+   `fab/jlc-cpl.csv`. Every part in them should show as matched.
+3. In the placement preview, check these before paying:
+   - U1, Q4: the dot is by the small silkscreen triangle.
+   - Q1–Q3: the single leg points right, towards the terminals.
+   - D1: the band faces the DevKit. C1: + is on the left.
+4. Solder these yourself: J1, J2, J3 (screw terminals), J4 (1x6 header) and the
+   two 1x15 DevKit sockets.
 
 ## Parts
 
-LCSC prices and stock checked on 2026-12-22. Price is each, at the smallest
-quantity break.
+LCSC prices checked 2026-12-22, each, at the smallest quantity. About $2 per
+board, before headers, DevKit, microphone and assembly fees.
 
 | Ref | Part | LCSC | USD |
 | --- | --- | --- | --- |
@@ -110,33 +84,30 @@ quantity break.
 | U1 | AP63205WU-7, 5 V 2 A buck, TSOT-23-6 | C2071056 | 0.465 |
 | L1 | 4.7 µH, FNR4030S4R7MT | C167874 | 0.079 |
 | C1 | 100 µF 35 V, 6.3 x 7.7 mm | C2836437 | 0.049 |
-| C2 | 22 µF **25 V**, 1206 (buck input) | C12891 | 0.081 |
+| C2 | 22 µF **25 V**, 1206 (12 V side) | C12891 | 0.081 |
+| C5, C6, C8 | 22 µF 16 V, 0805 (5 V side only) | C98190 | 0.037 |
 | C3, C4, C7 | 100 nF 50 V, 0603 | C14663 | 0.005 |
-| C5, C6 | 22 µF 16 V, 0805 (buck output) | C98190 | 0.037 |
 | D1 | SS34 Schottky, SMA | C8678 | 0.035 |
 | D2 | green LED, 0805 | C2297 | 0.017 |
 | R1, R2, R3 | 100 Ω, 0603 | C22775 | 0.002 |
 | R4, R5, R6, R7 | 10 kΩ, 0603 | C25804 | 0.002 |
 | R8 | 2.2 kΩ, 0603 | C4190 | 0.002 |
 | SW1 | tactile switch, 5.1 mm SMD | C318884 | 0.020 |
-| J1 | 2-way screw terminal, 5 mm | C474881 | 0.102 |
-| J2, J3 | each: two 2-way screw terminals side by side | C474881 | 0.204 |
-| J4 | 1x6 2.54 mm header: VDD GND L/R SCK WS SD | – | – |
-| – | 2x 1x15 female header for the DevKit | – | – |
+| J1 / J2 / J3 | 5 mm 2-way screw terminals: 1 / 2 / 2 | C474881 | 0.102 |
+| J4 | 1x6 2.54 mm header | – | – |
+| U2 | 2x 1x15 female header, 2.54 mm | – | – |
 
-That's about $2 of parts per board, before the headers, DevKit, microphone and
-JLC's assembly fees.
+## First power-up
 
-The 22 µF 0805 capacitor on the fan board (C45783) was out of stock, so this
-uses C12891 for the 12 V side. Don't put the 16 V part there.
+1. **No DevKit, no power.** Check with a multimeter that 12 V to GND and 5 V to
+   GND aren't shorted.
+2. **12 V only.** The green LED lights and `VIN` on the DevKit socket reads about
+   5 V. Unplug at once if anything gets hot.
+3. **Unplug, add the DevKit** with its USB end at the edge marked *USB end*.
+   Power up: `3V3` reads 3.3 V.
+4. **Unplug, add the microphone and 1 m of strip.** Test, then try a full strip.
 
-## Check before ordering
+## Editing it
 
-- **Strip plug order.** Your strip's pads read B, R, G, +12V. Confirm with a
-  multimeter which plug pin is which, then label J2 and J3 to match.
-- **Plugging the strip straight in.** Its pins look like 2.54 mm pitch. If you
-  measure that, add a 1x4 female header in parallel with J2. The pins are thin
-  and round, so test the grip. One header pin would carry all 3 A of a full
-  spool, which is about its limit; use the screw terminals for full spools.
-- **Screw terminal current rating** on its datasheet: J1 needs 8 A or more.
-- **DevKit row spacing** is 25.4 mm in that footprint. Measure your board.
+Open the project in KiCad 10. After changes, press `B` in the PCB editor to
+refill the copper, save, then run `./build_fab.sh`.

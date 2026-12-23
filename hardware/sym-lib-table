@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "trainer") (type "KiCad") (uri "${KIPRJMOD}/trainer.kicad_sym") (options "") (descr "Parts for this board"))
+)

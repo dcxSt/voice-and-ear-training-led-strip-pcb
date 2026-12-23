@@ -24,8 +24,8 @@ next note; the strip blinks that note's colour twice. C settles on white whether
 or not you nailed it, so watch for a full 1.5 s of green (or the serial log).
 
 **Status:** the firmware compiles, and the pitch detection and game logic pass
-their tests on a computer. It has not been run on real hardware yet. The PCB is
-a [design plan](hardware/README.md), not a finished layout.
+their tests on a computer. The [PCB](hardware/README.md) is designed and passes
+KiCad's checks. Neither has been tried on real hardware yet.
 
 ## Shopping list for the breadboard prototype
 
