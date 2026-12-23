@@ -3,6 +3,8 @@
 Sing a note and a 12 V RGB LED strip tells you how you're doing. An ESP32
 listens through a small microphone, measures your pitch and sets the colour.
 
+![The board, rendered in KiCad](hardware/docs/render-3d.png)
+
 | You are | Strip |
 | --- | --- |
 | singing too low | red |
@@ -26,6 +28,70 @@ or not you nailed it, so watch for a full 1.5 s of green (or the serial log).
 **Status:** the firmware compiles, and the pitch detection and game logic pass
 their tests on a computer. The [PCB](hardware/README.md) is designed and passes
 KiCad's checks. Neither has been tried on real hardware yet.
+
+## What's going on
+
+```mermaid
+flowchart LR
+    V([Your voice]) --> M[Microphone]
+    M -->|sound as numbers| E[ESP32<br/>finds the pitch,<br/>picks a colour]
+    E -->|3.3 V on/off signals| Q[3 MOSFETs<br/>one per colour]
+    Q -->|switch the 12 V current| L([RGB strip])
+```
+
+1. The **microphone** sends sound to the ESP32 as numbers.
+2. The **ESP32** works out the note you're singing 31 times a second, compares
+   it with the target, and picks red, green or blue.
+3. The strip needs 12 V and a lot of current, which would destroy an ESP32 pin.
+   So each colour has a **MOSFET**: a switch that a small 3.3 V signal can turn
+   on and off. Switching it very fast sets the brightness.
+
+You can build this two ways: on a **breadboard** (start here, the shopping list
+is below) or on the **custom board** shown next.
+
+## The schematic
+
+The schematic shows what connects to what. Wires with the same name are joined,
+even when no line is drawn between them.
+
+[![Schematic](hardware/docs/schematic.png)](hardware/docs/schematic.pdf)
+
+| Block | What it does |
+| --- | --- |
+| 12 V input | Power comes in at J1. Q4 blocks it if you connect the wires backwards. |
+| 12 V to 5 V buck | Makes 5 V to power the ESP32, without wasting much as heat. |
+| Microphone and button | J4 is the plug for the microphone. SW1 picks the next note. |
+| ESP32 DevKit | The brain. It plugs into two rows of sockets. |
+| Strip drivers | Q1, Q2 and Q3 are the red, green and blue switches. |
+| RGB strips | Screw terminals for one or two strips, both showing the same colour. |
+
+## The board
+
+The board turns those connections into copper. It's 84 x 58.5 mm with two
+copper layers.
+
+| Top | Bottom |
+| --- | --- |
+| ![Top render](hardware/docs/render-top.png) | ![Bottom render](hardware/docs/render-bottom.png) |
+| ![Top copper](hardware/docs/layout-top.png) | ![Bottom copper](hardware/docs/layout-bottom.png) |
+
+The first row is how it should look; the second row is just the copper. Both
+bottom pictures show the same side, but the render is seen from below and the
+copper as if looking down through the board, so they're mirror images.
+
+- **Left:** the ESP32 plugs in here. The empty patch keeps copper away from its
+  WiFi antenna.
+- **Top middle:** the 5 V converter.
+- **Right and bottom edges:** 12 V in, and the two strip outputs. The copper is
+  wide here because this is where the high current flows.
+- **Bottom layer:** almost all ground, the shared return path for everything.
+
+The screw terminals and button are missing from the renders only because KiCad
+has no 3D models for them.
+
+To see or change the design, open `hardware/voice-trainer.kicad_pro` in
+[KiCad](https://www.kicad.org/) 10 (free). Parts list, ordering steps and
+first power-up checks are in the [board README](hardware/README.md).
 
 ## Shopping list for the breadboard prototype
 
@@ -52,7 +118,7 @@ for a short strip. IRFZ44N, IRF520 and IRF540 will *not* work properly, because
 3.3 V doesn't turn them on fully. That includes the common red "IRF520 MOSFET
 module".
 
-## Wiring
+## Breadboard wiring
 
 ```text
 12 V + ──[fuse]──────────────────────────── strip +12V
@@ -118,7 +184,7 @@ pio test -e native      # run the tests on your computer, no ESP32 needed
 | Supply too small, or too bright | lower `LED_MAX` |
 | `mic: no data`, or never a pitch | check SCK, WS, SD, and L/R to GND |
 
-## How it works
+## The code
 
 - `src/pitch.cpp`: the YIN algorithm on 64 ms of sound, 31 times a second.
 - `src/trainer.cpp`: compares the pitch with the target and picks the colour.

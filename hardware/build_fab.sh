@@ -14,6 +14,15 @@ kicad-cli pcb export drill --format excellon --excellon-units mm --excellon-sepa
   --excellon-oval-format alternate -o fab/gerbers/ $n.kicad_pcb
 python3 -c "import shutil; shutil.make_archive('fab/$n-jlcpcb', 'zip', 'fab/gerbers')"
 kicad-cli sch export pdf -o docs/schematic.pdf $n.kicad_sch
+# Pictures for the READMEs. Needs rsvg-convert (librsvg).
+t=$(mktemp -d)
+kicad-cli sch export svg -o "$t" $n.kicad_sch
+rsvg-convert -w 2000 -b white "$t/$n.svg" -o docs/schematic.png
+kicad-cli pcb export svg --mode-single --page-size-mode 2 --exclude-drawing-sheet -l F.Cu,F.Mask,F.Silkscreen,Edge.Cuts -o "$t/top.svg" $n.kicad_pcb
+kicad-cli pcb export svg --mode-single --page-size-mode 2 --exclude-drawing-sheet -l B.Cu,B.Mask,Edge.Cuts -o "$t/bottom.svg" $n.kicad_pcb
+rsvg-convert -w 1400 -b white "$t/top.svg" -o docs/layout-top.png
+rsvg-convert -w 1400 -b white "$t/bottom.svg" -o docs/layout-bottom.png
+rm -r "$t"
 kicad-cli pcb export pdf --mode-single --black-and-white --drill-shape-opt 2 \
   -l F.Cu,F.Silkscreen,F.Courtyard,Edge.Cuts -o fab/fit-check-print-at-100pct.pdf $n.kicad_pcb
 kicad-cli sch export bom --fields 'Reference,Value,QUANTITY,Part,LCSC,Footprint' --labels 'Refs,Value,Qty,Part,LCSC,Footprint' \
